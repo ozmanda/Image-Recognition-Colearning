@@ -1,0 +1,193 @@
+:root {
+  --bg: #f6f7fb;
+  --card: #ffffff;
+  --border: #dce0e9;
+  --text: #1f2a44;
+  --muted: #6c7793;
+  --accent: #2b7cff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 18px 48px;
+}
+
+.header h1 {
+  margin: 0 0 4px;
+}
+
+.header p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+  margin: 18px 0;
+}
+
+.control-card,
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  box-shadow: 0 8px 18px rgba(16, 29, 54, 0.04);
+}
+
+.upload-section {
+  background: var(--card);
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 18px;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+button.primary {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+
+button.primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.ghost {
+  background: #eef2fb;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+.run-settings .run-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.run-settings .run-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 12px;
+}
+
+.image-preview {
+  min-height: 200px;
+  display: grid;
+  place-items: center;
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.preview-img {
+  max-width: 100%;
+  max-height: 320px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
+.preview-stack {
+  position: relative;
+}
+
+.heatmap-overlay {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 30% 30%, rgba(255, 153, 0, 0.45), transparent 40%),
+    radial-gradient(circle at 70% 60%, rgba(69, 105, 255, 0.45), transparent 45%),
+    radial-gradient(circle at 50% 50%, rgba(255, 0, 128, 0.35), transparent 35%);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+.heatmap-label {
+  position: absolute;
+  bottom: 8px;
+  right: 10px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 0.8rem;
+}
+
+.prediction-table {
+  display: grid;
+  gap: 6px;
+}
+
+.prediction-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 8px;
+  background: #f1f4fb;
+  border-radius: 6px;
+}
+
+.prediction-row .label {
+  font-weight: 600;
+}
+
+.prediction-row .score {
+  color: var(--muted);
+}
+
+.prediction-summary {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.prediction-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 0.9rem;
+}

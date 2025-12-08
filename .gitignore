@@ -3,6 +3,10 @@ __pycache__/
 *.py[codz]
 *$py.class
 
+# large datasets
+*CarDD/
+*CarDD_release.zip
+
 # C extensions
 *.so
 

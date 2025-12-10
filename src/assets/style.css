@@ -187,6 +187,25 @@ button.primary:disabled {
   align-items: center;
 }
 
+.cardd-viewer {
+  margin: 6px 0 10px;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  padding: 10px;
+  background: #fbfcff;
+}
+
+.cardd-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+  align-items: end;
+}
+
+.cardd-viewer button {
+  justify-self: start;
+}
+
 .muted {
   color: var(--muted);
   font-size: 0.9rem;

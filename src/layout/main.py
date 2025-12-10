@@ -144,6 +144,54 @@ def build_layout(initial_models, datasets):
                                     ),
                                 ],
                             ),
+                            html.Div(
+                                id="cardd-viewer",
+                                className="cardd-viewer",
+                                children=[
+                                    html.Div(
+                                        className="cardd-grid",
+                                        children=[
+                                            html.Div(
+                                                children=[
+                                                    html.Label("CarDD style"),
+                                                    dcc.Dropdown(
+                                                        id="cardd-style",
+                                                        options=[
+                                                            {"label": "COCO (detection)", "value": "coco"},
+                                                            {"label": "SOD (salient mask)", "value": "sod"},
+                                                        ],
+                                                        value="coco",
+                                                        clearable=False,
+                                                    ),
+                                                ]
+                                            ),
+                                            html.Div(
+                                                children=[
+                                                    html.Label("Split"),
+                                                    dcc.Dropdown(
+                                                        id="cardd-split",
+                                                        options=[
+                                                            {"label": "Train", "value": "train"},
+                                                            {"label": "Validation", "value": "val"},
+                                                            {"label": "Test", "value": "test"},
+                                                        ],
+                                                        value="train",
+                                                        clearable=False,
+                                                    ),
+                                                ]
+                                            ),
+                                            html.Button(
+                                                "Load dataset image",
+                                                id="cardd-load",
+                                                n_clicks=0,
+                                                className="ghost",
+                                            ),
+                                        ],
+                                    ),
+                                    html.Div(id="cardd-status", className="muted"),
+                                ],
+                                style={"display": "none"},
+                            ),
                             html.Div(id="image-preview", className="image-preview"),
                             html.Div(id="preview-status", className="muted"),
                         ],

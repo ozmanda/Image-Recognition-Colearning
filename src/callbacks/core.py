@@ -6,6 +6,7 @@ from src.datasets.registry import DATASETS
 from src.datasets.types import PLACEHOLDER_IMAGE
 from src.models.registry import MODEL_REGISTRY, models_for_dataset
 from src.processing.images import decode_data_uri
+from src.datasets.cardd import load_data as load_cardd_data, tensor_to_data_uri
 
 
 def _model_options_for_dataset(dataset_id):
@@ -38,6 +39,15 @@ def register_callbacks(app):
         return model_options, model_value, dataset_description
 
     @app.callback(
+        Output("cardd-viewer", "style"),
+        Input("dataset-dropdown", "value"),
+    )
+    def toggle_cardd_controls(dataset_id):
+        if dataset_id == "car-damage-cardd":
+            return {}
+        return {"display": "none"}
+
+    @app.callback(
         Output("model-description", "children"),
         Input("model-dropdown", "value"),
     )
@@ -48,10 +58,15 @@ def register_callbacks(app):
     @app.callback(
         Output("image-store", "data"),
         Output("preview-status", "children"),
+        Output("cardd-status", "children"),
         Input("dataset-dropdown", "value"),
         Input("next-sample", "n_clicks"),
+        Input("cardd-load", "n_clicks"),
+        State("cardd-style", "value"),
+        State("cardd-split", "value"),
+        State("image-store", "data"),
     )
-    def set_default_image(dataset_id, n_clicks):
+    def set_default_image(dataset_id, n_clicks, cardd_clicks, cardd_style, cardd_split, image_store):
         dataset = DATASETS.get(dataset_id)
         samples = dataset.sample_images if dataset else []
         loader = dataset.sample_loader if dataset else None
@@ -61,6 +76,52 @@ def register_callbacks(app):
         idx = n_clicks or 0
         if trigger != "next-sample":
             idx = 0
+
+        if trigger == "cardd-load" and dataset_id == "car-damage-cardd":
+            style = (cardd_style or "coco").lower()
+            split = cardd_split or "train"
+            try:
+                imgs, annotations = load_cardd_data(split=split, style=style)
+            except Exception as exc:
+                msg = f"CarDD load failed ({type(exc).__name__}): {exc}"
+                return (
+                    image_store or {"content": PLACEHOLDER_IMAGE, "label": "none", "id": "none"},
+                    msg,
+                    msg,
+                )
+
+            if not imgs:
+                msg = "CarDD load returned no images."
+                return (
+                    image_store or {"content": PLACEHOLDER_IMAGE, "label": "none", "id": "none"},
+                    msg,
+                    msg,
+                )
+
+            image_ids = sorted(imgs.keys())
+            offset = (cardd_clicks or 1) - 1
+            image_id = image_ids[offset % len(image_ids)]
+            data_uri = tensor_to_data_uri(imgs[image_id])
+
+            if style == "coco":
+                categories = {c["id"]: c["name"] for c in annotations.get("categories", [])}
+                anns = annotations.get("annotations", {}).get(image_id, [])
+                labels = [categories.get(a.get("category_id"), str(a.get("category_id"))) for a in anns]
+                label_counts = ", ".join(labels) if labels else "no labels"
+                detail = f"Detections: {label_counts}"
+            else:
+                mask = annotations.get(image_id, {}).get("mask")
+                edge = annotations.get(image_id, {}).get("edge")
+                mask_shape = tuple(mask.shape) if hasattr(mask, "shape") else ()
+                edge_shape = tuple(edge.shape) if hasattr(edge, "shape") else ()
+                detail = f"Masks: mask{mask_shape}, edge{edge_shape}"
+
+            status = f"[CarDD] {style.upper()} {split} image id {image_id} ({offset % len(image_ids) + 1}/{len(image_ids)})"
+            return (
+                {"content": data_uri, "label": f"CarDD-{style}-{image_id}", "id": f"carDD-{image_id}"},
+                status,
+                detail,
+            )
 
         if loader:
             use_idx = idx if count is None else (idx % count)
@@ -76,6 +137,7 @@ def register_callbacks(app):
                 return (
                     {"content": sample.content or PLACEHOLDER_IMAGE, "label": sample.label, "id": sample.id},
                     f"[{dataset_id}] TFDS sample #{use_idx + 1}" if count else f"[{dataset_id}] TFDS sample index {use_idx}",
+                    "",
                 )
 
             # Fall back to static samples if loader yielded nothing
@@ -86,18 +148,21 @@ def register_callbacks(app):
                 return (
                     {"content": content, "label": sample.label, "id": sample.id},
                     status,
+                    "",
                 )
 
-            return {"content": PLACEHOLDER_IMAGE, "label": "none", "id": "none"}, (
-                loader_error or "TFDS sample unavailable (dependency or download missing)."
+            return (
+                {"content": PLACEHOLDER_IMAGE, "label": "none", "id": "none"},
+                loader_error or "TFDS sample unavailable (dependency or download missing).",
+                "",
             )
 
         if samples:
             sample = samples[idx % len(samples)]
             content = sample.content or PLACEHOLDER_IMAGE
-            return {"content": content, "label": sample.label, "id": sample.id}, f"[{dataset_id}] static sample"
+            return {"content": content, "label": sample.label, "id": sample.id}, f"[{dataset_id}] static sample", ""
 
-        return {"content": PLACEHOLDER_IMAGE, "label": "none", "id": "none"}, "No samples configured for this dataset."
+        return {"content": PLACEHOLDER_IMAGE, "label": "none", "id": "none"}, "No samples configured for this dataset.", ""
 
     @app.callback(
         Output("image-preview", "children"),
@@ -168,7 +233,7 @@ def register_callbacks(app):
         if n_samples:
             status_bits.append(f"n={n_samples}")
         if time_limit:
-            status_bits.append(f"t≤{time_limit}s")
+            status_bits.append(f"t={time_limit}s")
         status = " | ".join(status_bits)
         return info, top.label, f"{top.confidence:.2f}", status
 

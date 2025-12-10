@@ -23,12 +23,17 @@ To run the webserver:
 - Models are defined in `src/models/registry.py` and implement `BaseModel.predict(image_bytes, dataset_id)`. Swap the stub classes with your actual loaders (e.g., PyTorch/TF checkpoints) and update `supported_datasets` to control where each model appears. Keep prediction outputs as a ranked list of `Prediction(label, confidence)` to feed the UI. If models need to read files, add paths/config there or via environment variables.
 - Run settings presets for `n_samples` and `time_limit` are defined in `src/callbacks/core.py` (`RUN_PRESETS`). Adjust those defaults or extend the callback if you need more knobs.
 
+### CarDD
+- The CarDD dataset from [Wang et al.](https://cardd-ustc.github.io/) can be downloaded as a ``.zip`` file and extracted within the ``datasets`` folder. The dataset consists of two types: 
+    1. COCO-Style: contains bounding boxes and classification of damage
+    2. Salient-Object-Detection: pixel-wise saliency masks and edge information
+
+
+- The CarDD car-damage dataset is registered as `car-damage-cardd` in `src/datasets/registry.py`.
+- The loader lives in `src/datasets/cardd.py` and extracts label names from the dataset metadata. Adjust sample placeholders to real image URLs or paths if you want quick previews.
+- When `car-damage-cardd` is selected in the app, a dataset viewer appears in the preview card so you can load COCO or SOD images directly from the extracted files.
+
 ### Stanford Dogs (TFDS)
 - The Stanford Dogs dataset is registered as `stanford-dogs` in `src/datasets/registry.py`.
 - Labels are loaded via TensorFlow Datasets; install with `pip install tensorflow-datasets` (already listed in `requirements.txt`). If `tensorflow-datasets` is missing, labels will be empty and predictions will be blocked for this dataset.
 - The loader lives in `src/datasets/stanford_dogs.py` and pulls the class names from TFDS metadata without downloading images. Swap the placeholder sample image entries with real examples or URLs if desired.
-
-### CarDD (Hugging Face)
-- The CarDD car-damage dataset is registered as `car-damage-cardd` in `src/datasets/registry.py`.
-- Labels are loaded via the Hugging Face `datasets` package; install with `pip install datasets` (already in `requirements.txt`). If unavailable, labels will be empty and this dataset will be unusable until the dependency is installed.
-- The loader lives in `src/datasets/cardd.py` and extracts label names from the dataset metadata. Adjust sample placeholders to real image URLs or paths if you want quick previews.
